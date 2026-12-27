@@ -342,5 +342,33 @@ function listen(){
 })();
 </script>
 
+
+<script>
+const JARVIS_API = "https://YOUR-CLOUDFLARE-WORKER-URL";
+
+async function askJarvis(message) {
+  try {
+    const response = await fetch(JARVIS_API + "/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI connection failed");
+    }
+
+    return data.reply;
+  } catch (error) {
+    return "JARVIS connection error: " + error.message;
+  }
+}
+
+window.askJarvis = askJarvis;
+</script>
 </body>
 </html>
