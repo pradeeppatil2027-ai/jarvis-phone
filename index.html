@@ -210,5 +210,137 @@ function listen(){
  r.start();
 }
 </script>
+<style>
+#multiAI {
+  margin:20px 0;
+  padding:18px;
+  border:1px solid #24718b;
+  border-radius:18px;
+  background:#091b2b;
+  color:#d9f7ff;
+}
+#multiAI h2 {
+  color:#55dfff;
+  letter-spacing:4px;
+  font-size:17px;
+}
+#multiAI select,#multiAI input {
+  width:100%;
+  box-sizing:border-box;
+  padding:14px;
+  margin:8px 0;
+  border-radius:10px;
+  border:1px solid #28718b;
+  background:#071321;
+  color:white;
+  font-size:15px;
+}
+#multiAI button {
+  padding:13px;
+  border-radius:10px;
+  border:1px solid #42dfff;
+  background:#07536a;
+  color:white;
+  font-size:15px;
+}
+#aiHistory {
+  max-height:180px;
+  overflow:auto;
+  margin:12px 0;
+}
+.aiMessage {
+  padding:10px;
+  margin:7px 0;
+  border-radius:9px;
+  background:#122b40;
+  overflow-wrap:anywhere;
+}
+</style>
+
+<section id="multiAI">
+  <h2>MULTI-AI CONTROL</h2>
+  <p>Choose your AI provider</p>
+
+  <select id="aiProvider">
+    <option value="GPT">OpenAI GPT</option>
+    <option value="Gemini">Google Gemini</option>
+    <option value="Claude">Anthropic Claude</option>
+    <option value="DeepSeek">DeepSeek</option>
+    <option value="Llama">Meta Llama</option>
+  </select>
+
+  <p id="aiStatus">Connection: Not connected</p>
+
+  <div id="aiHistory"></div>
+
+  <input id="aiQuestion"
+    placeholder="Ask JARVIS something...">
+
+  <button id="aiSend">SEND</button>
+  <button id="aiClear">CLEAR HISTORY</button>
+</section>
+
+<script>
+(function(){
+  const provider=document.getElementById('aiProvider');
+  const status=document.getElementById('aiStatus');
+  const history=document.getElementById('aiHistory');
+  const question=document.getElementById('aiQuestion');
+
+  let chats=[];
+  try {
+    chats=JSON.parse(localStorage.getItem('jarvisAIHistory')||'[]');
+    if(!Array.isArray(chats)) chats=[];
+  } catch(e) { chats=[]; }
+
+  function render(){
+    history.innerHTML='';
+    chats.forEach(item=>{
+      const div=document.createElement('div');
+      div.className='aiMessage';
+      div.textContent=item;
+      history.appendChild(div);
+    });
+    history.scrollTop=history.scrollHeight;
+  }
+
+  provider.addEventListener('change',()=>{
+    status.textContent='Selected: '+provider.value+
+      ' | Not connected';
+  });
+
+  document.getElementById('aiSend').onclick=()=>{
+    const q=question.value.trim();
+    if(!q)return;
+
+    chats.push('YOU: '+q);
+    chats.push('JARVIS: AI provider is not connected yet. This is the control panel preview.');
+
+    chats=chats.slice(-30);
+
+    try {
+      localStorage.setItem('jarvisAIHistory',JSON.stringify(chats));
+    } catch(e) {}
+
+    question.value='';
+    render();
+  };
+
+  document.getElementById('aiClear').onclick=()=>{
+    chats=[];
+    localStorage.removeItem('jarvisAIHistory');
+    render();
+  };
+
+  question.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){
+      document.getElementById('aiSend').click();
+    }
+  });
+
+  render();
+})();
+</script>
+
 </body>
 </html>
