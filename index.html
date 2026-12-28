@@ -321,7 +321,7 @@ document.getElementById('aiSend').onclick = async () => {
   render();
 
   try {
-    const reply = await window.askJarvis(q);
+    const reply = await window.askJarvis(q);status.textContent = 'Gemini API: Connected';
     chats[chats.length - 1] = 'JARVIS: ' + reply;
   } catch (error) {
     chats[chats.length - 1] =
