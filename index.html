@@ -309,22 +309,34 @@ function listen(){
       ' | Not connected';
   });
 
-  document.getElementById('aiSend').onclick=()=>{
-    const q=question.value.trim();
-    if(!q)return;
+  
+document.getElementById('aiSend').onclick = async () => {
+  const q = question.value.trim();
+  if (!q) return;
 
-    chats.push('YOU: '+q);
-    chats.push('JARVIS: AI provider is not connected yet. This is the control panel preview.');
+  chats.push('YOU: ' + q);
+  chats.push('JARVIS: Thinking...');
 
-    chats=chats.slice(-30);
+  question.value = '';
+  render();
 
-    try {
-      localStorage.setItem('jarvisAIHistory',JSON.stringify(chats));
-    } catch(e) {}
+  try {
+    const reply = await window.askJarvis(q);
+    chats[chats.length - 1] = 'JARVIS: ' + reply;
+  } catch (error) {
+    chats[chats.length - 1] =
+      'JARVIS: Connection failed. Please try again.';
+  }
 
-    question.value='';
-    render();
-  };
+  try {
+    localStorage.setItem(
+      'jarvisAIHistory',
+      JSON.stringify(chats)
+    );
+  } catch (e) {}
+
+  render();
+};
 
   document.getElementById('aiClear').onclick=()=>{
     chats=[];
